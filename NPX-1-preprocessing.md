@@ -11,9 +11,10 @@ How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future anal
 - Then, Bonsai data resampled to 60Hz
 - All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
   
-3. LFP extraction
+3. LFP extraction (Ask Aman if we want save this or not)
 - Key output: **LFP** structure
-- LFP data Downsampled to 1250Hz
+- PSD profile across the channel
+- For **best **channels, save LFP data downsample at 1250Hz
 - Key Bonsai behaviours resampled to 1250Hz
   
 4. Kilosort cluster
