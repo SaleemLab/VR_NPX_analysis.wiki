@@ -5,7 +5,9 @@ How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future anal
 
 
 # Experiment info extraction
-**subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information
+**subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information.
+Currently, information about each session each experiment is saved in **Z:\ibn-vision\USERS\Masa\recording_info\session_stimuli_table.xlsx**.
+
 Output: 
 experiment_info: a structure with nested fields (can be improved in the future)
 
