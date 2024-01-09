@@ -1,8 +1,39 @@
 How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future analysis
 
+
+
+
+
+
+
+
+
 # Code logic
+1. Experiment info or mata info extraction
 
 
+
+
+
+2. Import Bonsai and store Bonsai data (aligned relative to spikeglx time)
+- For NPX1, if two probes, Probe 2 AP sample number is aligned to Probe 1 AP sample number based on Async Pulse
+
+Key output: **Behaviour** structure
+- All Bonsai data is aligned to Probe 1 Async Pulse Onset time
+> Time for each bonsai datapoint/frame is aligned based on Aynsch pulse sampled at spikeglx time
+- Then, Bonsai data resampled to 60Hz
+- All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
+
+3. LFP extraction
+
+Key output: **LFP** structure
+- LFP data Downsampled to 1250Hz
+- Key Bonsai behaviours resampled to 1250Hz
+
+4. Kilosort cluster
+- Cluster spike time and Spike cluster ID
+- Cluster time-series sampled at 60Hz
+- Compatible with 60Hz-sampled Bonsai **Behaviour**
 
 # Experiment info extraction
 **subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information.
