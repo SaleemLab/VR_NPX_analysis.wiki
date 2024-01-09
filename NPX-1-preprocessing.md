@@ -27,5 +27,6 @@ experiment_info: a structure with nested fields (can be improved in the future)
 > Many information above is repeated inside this nested fields...
 > Need tidying in the future. Currently, it is useful because each probe is usually processed separately. 
 
+# Preprocess and align ephys data
 
-# Import, align and store Ephys/Bonsai data
+# Import, align and store Bonsai data
