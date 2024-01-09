@@ -21,12 +21,11 @@ experiment_info: a structure with nested fields (can be improved in the future)
 - probe_hemisphere: For each probe, which hemisphere is it in. 1 is left and 2 is right.
 - **stimuli_type**: stimulus infomation associated with each probe
 
-## **stimuli_type**
-This is a nested stimulus info for each session each stimuli each probe...
-For example, this means you are getting information about third session second stimuli second probe: **experiment_info(3).stimuli_type(2).probe(2)**
+> This is a nested stimulus info for each session each stimuli each probe...
+> For example, this means you are getting information about third session second stimuli second probe: **experiment_info(3).stimuli_type(2).probe(2)**
 
-Many information above is repeated inside this nested fields...
-Need tidying in the future. Currently, it is useful because each probe is usually processed separately. 
+> Many information above is repeated inside this nested fields...
+> Need tidying in the future. Currently, it is useful because each probe is usually processed separately. 
 
 
 # Import, align and store Ephys/Bonsai data
