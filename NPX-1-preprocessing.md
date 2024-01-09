@@ -1,0 +1,1 @@
+How NPX1 ephys data is preprocessed, aligned and prepared for future analysis
