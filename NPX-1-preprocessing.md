@@ -1,41 +1,39 @@
 How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future analysis
 
-
-
-
-
-
-
-
-
 # Code logic
 1. Experiment info or mata info extraction
-
-
-
-
-
+  
 2. Import Bonsai and store Bonsai data (aligned relative to spikeglx time)
 - For NPX1, if two probes, Probe 2 AP sample number is aligned to Probe 1 AP sample number based on Async Pulse
-
-Key output: **Behaviour** structure
+- Key output: **Behaviour** structure
 - All Bonsai data is aligned to Probe 1 Async Pulse Onset time
 > Time for each bonsai datapoint/frame is aligned based on Aynsch pulse sampled at spikeglx time
 - Then, Bonsai data resampled to 60Hz
 - All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
-
+  
 3. LFP extraction
-
-Key output: **LFP** structure
+- Key output: **LFP** structure
 - LFP data Downsampled to 1250Hz
 - Key Bonsai behaviours resampled to 1250Hz
-
+  
 4. Kilosort cluster
+- Key output: **Cluster** structure
 - Cluster spike time and Spike cluster ID
 - Cluster time-series sampled at 60Hz
 - Compatible with 60Hz-sampled Bonsai **Behaviour**
+   
+> Cluster.timevec  
+> Cluster.spike_count  
+> Cluster.spike_time  
+> Cluster.peak_channel  
+> Cluster.peak_depth  
+> Cluster.cluster_id  
+  
+> For Probe 2  
+> (For probe 2, when **import_KS_spike_times**, AP sample number is based on aligned probe 1 AP number)  
+  
 
-# Experiment info extraction
+# 1. Experiment info extraction
 **subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information.
 Currently, information about each session each experiment is saved in **Z:\ibn-vision\USERS\Masa\recording_info\session_stimuli_table.xlsx**.
 
@@ -60,6 +58,22 @@ experiment_info: a structure with nested fields (can be improved in the future)
 > Many information above is repeated inside this nested fields...
 > Need tidying in the future. Currently, it is useful because each probe is usually processed separately. 
 
-# Preprocess and align ephys data
+# 2. Align ephys data if dual probe recording
 
-# Import, align and store Bonsai data
+# 3. Import, align and store Bonsai data
+## Wheel
+
+## Lick
+
+## Reward
+
+## Eye data
+- **DLC_eye_data**.pupil: 8 points for pupil
+- **DLC_eye_data**.eyelid:4 points for eyelid
+
+- Behaviour.pupil_area
+- Behaviour.pupil_area_zscore
+
+## Whisker tracking
+
+## Paw/body tracking
