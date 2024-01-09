@@ -19,9 +19,10 @@ experiment_info: a structure with nested fields (can be improved in the future)
 - gFileNum: For each stimulus what is the corresponding g file number.
 - probe_number: For each stimulus, what probes are used for recording. 0 is probe 1 (imec0) and 1 is probe 2 (imec1).
 - probe_hemisphere: For each probe, which hemisphere is it in. 1 is left and 2 is right.
+- **stimuli_type**: stimulus infomation associated with each probe
 
-- stimuli_type: stimulus infomation associated with each probe
-
+##**stimuli_type**
+This is a nested stimulus info for each session each stimuli each probe...
 For example, this means you are getting information about third session second stimuli second probe: **experiment_info(3).stimuli_type(2).probe(2)**
 
 Many information above is repeated inside this nested fields...
