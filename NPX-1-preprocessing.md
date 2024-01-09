@@ -1,1 +1,30 @@
-How NPX1 ephys data is preprocessed, aligned and prepared for future analysis
+How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future analysis
+
+# Code logic
+
+
+
+# Experiment info extraction
+**subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information
+Output: 
+experiment_info: a structure with nested fields (can be improved in the future)
+**Example output**
+- experiment_ID: M23087_20231206
+- subject: M23087
+- session: 20231214
+- ANALYSIS_DATAPATH: Z:\ibn-vision\DATA\SUBJECTS\M23087\analysis\20231214
+- BONSAI_DATAPATH:
+- StimulusName: Saved in cell structure. For each stimulus, what is its name. This is often used to select stimulus-specific analysis
+- gFileNum: For each stimulus what is the corresponding g file number.
+- probe_number: For each stimulus, what probes are used for recording. 0 is probe 1 (imec0) and 1 is probe 2 (imec1).
+- probe_hemisphere: For each probe, which hemisphere is it in. 1 is left and 2 is right.
+
+- stimuli_type: stimulus infomation associated with each probe
+
+For example, this means you are getting information about third session second stimuli second probe: **experiment_info(3).stimuli_type(2).probe(2)**
+
+Many information above is repeated inside this nested fields...
+Need tidying in the future. Currently, it is useful because each probe is usually processed separately. 
+
+
+# Import, align and store Ephys/Bonsai data
