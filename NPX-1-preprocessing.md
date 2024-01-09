@@ -8,6 +8,7 @@ How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future anal
 **subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information
 Output: 
 experiment_info: a structure with nested fields (can be improved in the future)
+
 **Example output**
 - experiment_ID: M23087_20231206
 - subject: M23087
