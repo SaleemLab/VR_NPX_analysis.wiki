@@ -8,8 +8,9 @@ How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future anal
 - Key output: **Behaviour** structure
 - All Bonsai data is aligned to Probe 1 Async Pulse Onset time
 > Time for each bonsai datapoint/frame is aligned based on Aynsch pulse sampled at spikeglx time
-- Then, Bonsai data resampled to 60Hz
 - All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
+- Finally, Bonsai data resampled to 60Hz
+
   
 3. LFP extraction (Ask Aman if we want save this or not)
 - Key output: **LFP** structure
