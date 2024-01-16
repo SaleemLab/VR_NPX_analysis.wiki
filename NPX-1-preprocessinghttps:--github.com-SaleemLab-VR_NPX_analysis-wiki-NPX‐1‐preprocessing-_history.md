@@ -10,16 +10,9 @@ How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future anal
 > Time for each bonsai datapoint/frame is aligned based on Aynsch pulse sampled at spikeglx time
 - All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
 - Finally, Bonsai data resampled to 60Hz
-
   
-3. LFP extraction (Ask Aman if we want save this or not)
-- Key output: **LFP** structure
-- PSD profile across the channel
-- For **best **channels, save LFP data downsample at 1250Hz
-- Key Bonsai behaviours resampled to 1250Hz
-  
-4. Kilosort cluster
-- Key output: **Cluster** structure
+3. Kilosort cluster
+- Key output: **Cluster** and **spikes **structure
 - Cluster spike time and Spike cluster ID
 - Cluster time-series sampled at 60Hz
 - Compatible with 60Hz-sampled Bonsai **Behaviour**
@@ -34,6 +27,17 @@ How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future anal
 > For Probe 2  
 > (For probe 2, when **import_KS_spike_times**, AP sample number is based on aligned probe 1 AP number)  
   
+  
+4. Determine best channel based on CSD and PSD profile 
+- Key outputs: **best_channels** and **extracted_PSD**
+- PSD profile across the channel (using checkerboard data)
+- CSD profile across the channel
+- Determine best channels
+
+5. LFP extraction (Maybe not needed for now)
+- Key output: **LFP** structure
+- For **best **channels, save LFP data downsample at 1250Hz
+- Key Bonsai behaviours resampled to 1250Hz
 
 # 1. Experiment info extraction
 **subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information.
