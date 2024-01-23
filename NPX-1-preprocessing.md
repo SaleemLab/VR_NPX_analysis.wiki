@@ -1,5 +1,7 @@
 How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future analysis
 
+Run `main_NPX_data_preprocessing.m` for preprocessing NPX data.
+
 # Code logic
 1. Experiment info or mata info extraction
   
