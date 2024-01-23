@@ -1,6 +1,5 @@
 How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future analysis
 
-Run `main_NPX_data_preprocessing.m` for preprocessing NPX data.
 
 # Code logic
 1. Experiment info or mata info extraction
@@ -85,3 +84,8 @@ experiment_info: a structure with nested fields (can be improved in the future)
 ## Whisker tracking
 
 ## Paw/body tracking
+
+## MATLAB code
+go to `main_NPX_data_preprocessing.m` for preprocessing NPX data.
+
+##
