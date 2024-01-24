@@ -66,17 +66,16 @@ else
 - All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode- Finally, Bonsai data resampled to 60Hz
   
 3. Kilosort cluster
-- Key output: **Cluster** and **spikes **structure
+```
+options = session_info(n).probe(nprobe);
+[clusters(nprobe) chan_config sorted_config] = extract_clusters_NPX(options,'group','good clusters','tvec',Behaviour.tvec,'SR',1/mean(diff(Behaviour.tvec)));
+```
+
+- Key output: `Cluster` and `spikes` structure
 - Cluster spike time and Spike cluster ID
 - Cluster time-series sampled at 60Hz
 - Compatible with 60Hz-sampled Bonsai **Behaviour**
    
-> Cluster.timevec  
-> Cluster.spike_count  
-> Cluster.spike_time  
-> Cluster.peak_channel  
-> Cluster.peak_depth  
-> Cluster.cluster_id  
   
 > For Probe 2  
 > (For probe 2, when **import_KS_spike_times**, AP sample number is based on aligned probe 1 AP number)  
