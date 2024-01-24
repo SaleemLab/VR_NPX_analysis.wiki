@@ -1,16 +1,69 @@
 How NPX1 ephys/bonsai data is preprocessed, aligned and prepared for future analysis
 
+# MATLAB code
+go to `main_NPX_data_preprocessing.m` for preprocessing NPX data.
 
-# Code logic
-1. Experiment info or mata info extraction
+
+# Main related functions
+## 1. Experiment info or mata info extraction
+```
+ experiment_info = subject_session_stimuli_mapping(SUBJECTS,option);
+```
+where
+- `SUBJECTS` can be one subject or multiple subjects
+- `experiment_info` is a nested structure where most experiment/stimuli/ephys parameter for each probe is saved in `experiment_info(nexperiment).stimuli_type(nstimuli).probe(nprobe)` 
+- `option = 'bilateral'` will generate field `probe_hemisphere` to indicate probe hemisphere (left = 0 and right = 1)
+- `option = 'V1-MEC'` will generate field `probe_V1` and `probe_MEC` to indicate if the probe is from V1 or MEC.
   
-2. Import Bonsai and store Bonsai data (aligned relative to spikeglx time)
-- For NPX1, if two probes, Probe 2 AP sample number is aligned to Probe 1 AP sample number based on Async Pulse
-- Key output: **Behaviour** structure
-- All Bonsai data is aligned to Probe 1 Async Pulse Onset time
-> Time for each bonsai datapoint/frame is aligned based on Aynsch pulse sampled at spikeglx time
-- All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
-- Finally, Bonsai data resampled to 60Hz
+In `main_NPX_data_preprocessing.m`, the code will save `experiment_info` for one session in `SUBJECT/SESSION/analysis` folder 
+```
+save(fullfile(ROOTPATH,'DATA','SUBJECTS',SUBJECT,'analysis','experiment_info'),'experiment_info')
+```
+  
+The code will also save `session_info` for each stimulus of the session in `SUBJECT/SESSION/analysis/StimulusName` folder
+```
+save(fullfile(session_info.probe(1).ANALYSIS_DATAPATH,'session_info'),'session_info')
+```
+  
+## 2. Extract and align Bonsai and spike data (always aligned relative to probe 1 spikeglx time)
+For batch processing, multiple sessions
+```
+ extract_and_preprocess_NPX_batch(experiment_info,Stimulus_type)；
+```
+or
+  For processing one session
+```
+load(fullfile(ROOTPATH,'DATA','SUBJECTS',SUBJECT,'analysis',SESSION,Stimulus_type,'session_info.mat'))
+extract_and_preprocess_NPX(session_info,Stimulus_type)
+```
+
+Main steps:
+1. Align probes for NPX1
+`align_probes_NX1(session_info.probe);`
+- This function will align probe 2 AP sample number to probe 1 AP sample number
+- input: `session_info.probe`: structure contains key info for loading the relevant ephys data for each probe
+- output: `aligned_AP_sample_number` and `scaling_factor` where `aligned_AP_sample_number` is important for getting probe 1 aligned spiketime and LFP.
+
+2. Import bonsai and other behaviour data
+Depending on `Stimulus_type`, different function will be evoked
+  
+If 'OpenField'
+```
+[Behaviour,~] = import_and_align_Bonsai_OpenField(stimulus_name,options);
+```
+If 'Masa2tracks'
+```
+[Behaviour,Task_info,Peripherals] = import_and_align_Masa_VR_Bonsai(stimulus_name,options);
+```
+else
+```
+[Behaviour,Task_info,Peripherals]  = import_and_align_visual_stimuli_Bonsai(stimulus_name,options);
+```
+- Key output: `Behaviour`,`Task_info` and `Peripherals` structure
+- All Bonsai data is aligned to Probe 1 spikeglx time based on Sync pulse
+- `Peripherals` contains most of the raw behaviour data with the original sampling rate
+- `Behaviour` contains behaviour data resampled to 60Hz
+- All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode- Finally, Bonsai data resampled to 60Hz
   
 3. Kilosort cluster
 - Key output: **Cluster** and **spikes **structure
@@ -85,7 +138,5 @@ experiment_info: a structure with nested fields (can be improved in the future)
 
 ## Paw/body tracking
 
-## MATLAB code
-go to `main_NPX_data_preprocessing.m` for preprocessing NPX data.
 
 ##
