@@ -6,6 +6,10 @@ go to `main_NPX_data_preprocessing.m` for preprocessing NPX data.
 
 # Main related functions
 ## 1. Experiment info or mata info extraction
+
+First step is to extract experiment info such as session id, path to ephys, behaivour and spike sorting data and stimulus info.
+  
+
 ```
  experiment_info = subject_session_stimuli_mapping(SUBJECTS,option);
 ```
@@ -26,6 +30,12 @@ save(fullfile(session_info.probe(1).ANALYSIS_DATAPATH,'session_info'),'session_i
 ```
   
 ## 2. Extract and align Bonsai and spike data (always aligned relative to probe 1 spikeglx time)
+
+Second step is to extract and align Bonsai and NPX spike data relative to probe 1 spikeglx time. 
+- It would first align probe 1 and probe 2 (if there is probe 2)
+- Extract and align bonsai data to spikeglx time
+- Resample behaviour data to 60Hz
+  
 For batch processing, multiple sessions
 ```
  extract_and_preprocess_NPX_batch(experiment_info,Stimulus_type)；
@@ -59,83 +69,65 @@ else
 ```
 [Behaviour,Task_info,Peripherals]  = import_and_align_visual_stimuli_Bonsai(stimulus_name,options);
 ```
-- Key output: `Behaviour`,`Task_info` and `Peripherals` structure
+- Key output: `Behaviour`,`Task_info` and `Peripherals` structure saved as extracted_behaviour, extracted_task_info and extracted_peripherals
 - All Bonsai data is aligned to Probe 1 spikeglx time based on Sync pulse
+- All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode
 - `Peripherals` contains most of the raw behaviour data with the original sampling rate
 - `Behaviour` contains behaviour data resampled to 60Hz
-- All spikeglx-aligned Bonsai time is then corrected for each stimulus based on quad/photodiode- Finally, Bonsai data resampled to 60Hz
+- `Task_info` contains meta infomation such as stimulus onset/offset (visual stimuli), reward delivery time, lick time and lap start/end (spatial task) 
+
   
-3. Kilosort cluster
+## 3. Extract clusters
+
+This step is to extract cluster spike time as well as quality metrics and waveform metrics (if spikeinterface) based the clusters.
+  
 ```
 options = session_info(n).probe(nprobe);
-[clusters(nprobe) chan_config sorted_config] = extract_clusters_NPX(options,'group','good clusters','tvec',Behaviour.tvec,'SR',1/mean(diff(Behaviour.tvec)));
+[clusters_ks2(nprobe) chan_config sorted_config] = extract_clusters_NPX(options,'sorter','KS2','group','all clusters','tvec',Behaviour.tvec,'SR',mean(1./diff(Behaviour.tvec)));
 ```
 
-- Key output: `Cluster` and `spikes` structure
-- Cluster spike time and Spike cluster ID
-- Cluster time-series sampled at 60Hz
-- Compatible with 60Hz-sampled Bonsai **Behaviour**
-   
-  
-> For Probe 2  
-> (For probe 2, when **import_KS_spike_times**, AP sample number is based on aligned probe 1 AP number)  
+- Key output: `clusters` structure
+  * For probe 2, when extract spike time, AP sample number is based on aligned probe 1 AP number
   
   
-4. Determine best channel based on CSD and PSD profile 
-- Key outputs: **best_channels** and **extracted_PSD**
+## 4. Determine best channel based on CSD and PSD profile 
+  
+This step calculates the PSD profile of all channels
+- 0-3Hz (slow oscilation)
+- 4-12Hz (Theta oscilation)
+- 9-17Hz (Spindle)
+- 30-60Hz (Low gamma)
+- 60-100Hz (Fast gamma)
+- 125-300Hz (Ripple)
+- 300-600Hz (Higher Frequency component)
+  
+```
+Stimulus_type = 'Checkerboard'; % extract LFP during RUN
+SUBJECTS = {'M23017','M23028','M23029','M23087','M23153'};
+experiment_info = subject_session_stimuli_mapping(SUBJECTS,'bilateral');
+% experiment_info = experiment_info(end);
+extract_PSD_profile_batch(experiment_info,Stimulus_type);
+```
+
+- Key outputs: **extracted_PSD**
 - PSD profile across the channel (using checkerboard data)
-- CSD profile across the channel
-- Determine best channels
+- Produce plots for PSD profile for each column (channels that are located at the same x-coord).
 
-5. LFP extraction (Maybe not needed for now)
-- Key output: **LFP** structure
-- For **best **channels, save LFP data downsample at 1250Hz
-- Key Bonsai behaviours resampled to 1250Hz
+```
+[lfpAvg(options.probe_no).column,csd(options.probe_no).column,PSD,best_channels] = checkerboard_CSD_profile(options);
+    
+save_all_figures(options.ANALYSIS_DATAPATH,[]);
+save(fullfile(options.ANALYSIS_DATAPATH,"checkerboard_CSD.mat"),'lfpAvg','csd');
+```
 
-# 1. Experiment info extraction
-**subject_session_stimuli_mapping.m** used for mapping subject id, session id, ephys and stimuli information.
-Currently, information about each session each experiment is saved in **Z:\ibn-vision\USERS\Masa\recording_info\session_stimuli_table.xlsx**.
+- Key outputs: **best_channels** and **lfpAvg** and **csd**
+- **lfpAvg**: Averaged LFP relative to checkerboard stimuli
+- **csd**: 1D approximation of CSD for channels from each column (share same X coord)
 
-Output: 
-experiment_info: a structure with nested fields (can be improved in the future)
-
-**Example output**
-- experiment_ID: M23087_20231206
-- subject: M23087
-- session: 20231214
-- ANALYSIS_DATAPATH: Z:\ibn-vision\DATA\SUBJECTS\M23087\analysis\20231214
-- BONSAI_DATAPATH:
-- StimulusName: Saved in cell structure. For each stimulus, what is its name. This is often used to select stimulus-specific analysis
-- gFileNum: For each stimulus what is the corresponding g file number.
-- probe_number: For each stimulus, what probes are used for recording. 0 is probe 1 (imec0) and 1 is probe 2 (imec1).
-- probe_hemisphere: For each probe, which hemisphere is it in. 1 is left and 2 is right.
-- **stimuli_type**: stimulus infomation associated with each probe
-
-> **stimuli_type** is a nested stimulus info for each session each stimuli each probe...
-> For example, this means you are getting information about third session second stimuli second probe: **experiment_info(3).stimuli_type(2).probe(2)**
-
-> Many information above is repeated inside this nested fields...
-> Need tidying in the future. Currently, it is useful because each probe is usually processed separately. 
-
-# 2. Align ephys data if dual probe recording
-
-# 3. Import, align and store Bonsai data
-## Wheel
-
-## Lick
-
-## Reward
-
-## Eye data
-- **DLC_eye_data**.pupil: 8 points for pupil
-- **DLC_eye_data**.eyelid:4 points for eyelid
-
-- Behaviour.pupil_area
-- Behaviour.pupil_area_zscore
-
-## Whisker tracking
-
-## Paw/body tracking
-
-
-##
+```
+[LF_FILE imecMeta chan_config ~] = extract_NPX_channel_config(options,[]);
+[best_channels{options.probe_no}] = update_best_channels(options,chan_config);
+```
+- Key outputs: **best_channels**
+- Manually determine what columns to process, what regions to determine and what are the best channels and depths based on PSD, CSD and cluster density plot
+**best_channels**: best channels and depths for each column (or selected column)
